@@ -1,0 +1,639 @@
+<script>
+        (function(){
+            var t = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        /* ===== THEME VARIABLES ===== */
+        :root[data-theme="dark"] {
+            --bg-body: #0a0f1c;
+            --bg-sidebar: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            --bg-sidebar-border: rgba(51, 65, 85, 0.5);
+            --bg-card: rgba(30, 41, 59, 0.3);
+            --bg-card-border: rgba(51, 65, 85, 0.5);
+            --bg-input: rgba(15, 23, 42, 0.6);
+            --bg-input-focus: rgba(15, 23, 42, 0.8);
+            --border-input: rgba(51, 65, 85, 0.8);
+            --bg-nav-hover: rgba(30, 41, 59, 0.5);
+            --bg-nav-active: rgba(30, 41, 59, 1);
+            --bg-table-row: rgba(15, 23, 42, 0.3);
+            --bg-scrollbar-track: #0f172a;
+            --bg-scrollbar-thumb: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --text-input: #f8fafc;
+            --text-label: #64748b;
+            --border-subtle: rgba(51, 65, 85, 0.5);
+            --shadow-card: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        :root[data-theme="light"] {
+            --bg-body: #f1f5f9;
+            --bg-sidebar: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            --bg-sidebar-border: #e2e8f0;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card-border: #e2e8f0;
+            --bg-input: #ffffff;
+            --bg-input-focus: #ffffff;
+            --border-input: #cbd5e1;
+            --bg-nav-hover: rgba(241, 245, 249, 0.8);
+            --bg-nav-active: #f1f5f9;
+            --bg-table-row: rgba(248, 250, 252, 0.8);
+            --bg-scrollbar-track: #f1f5f9;
+            --bg-scrollbar-thumb: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --text-input: #0f172a;
+            --text-label: #475569;
+            --border-subtle: #e2e8f0;
+            --shadow-card: 0 4px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        /* ===== BASE ===== */
+        body { background: var(--bg-body); color: var(--text-primary); transition: background 0.4s, color 0.4s; }
+        .sidebar { background: var(--bg-sidebar); border-right: 1px solid var(--bg-sidebar-border); transition: background 0.4s, border-color 0.4s; }
+        .nav-item { color: var(--text-secondary); transition: all 0.3s; }
+        .nav-item:hover { background: var(--bg-nav-hover); color: var(--text-primary); box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); transform: translateX(5px); }
+        .nav-active { background: var(--bg-nav-active); color: #10b981; border-right: 3px solid #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+        .card-glass { background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--bg-card-border); box-shadow: var(--shadow-card); transition: transform 0.3s, background 0.4s, border-color 0.4s, box-shadow 0.3s; }
+        .card-glass:hover { transform: translateY(-5px); box-shadow: 0 10px 40px rgba(59, 130, 246, 0.25); border-color: rgba(59, 130, 246, 0.4); }
+
+        /* ===== TABLE ROW HOVER ===== */
+        .hover-glow-row:hover {
+            box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.1), 0 0 15px rgba(59, 130, 246, 0.1) !important;
+            background-color: rgba(59, 130, 246, 0.05) !important;
+            transition: all 0.3s ease;
+        }
+        .hover-glow-row:hover td {
+            border-color: rgba(59, 130, 246, 0.3) !important;
+            color: var(--text-primary) !important;
+        }
+        @media (max-width: 768px) { .card-glass:hover { transform: none; } }
+        .progress-circle { transition: stroke-dashoffset 1s ease-out; }
+        main { background: var(--bg-body); transition: background 0.4s; }
+
+        /* ===== FORM INPUTS ===== */
+        .form-input-premium { background: var(--bg-input); border: 1px solid var(--border-input); border-radius: 1rem; padding: 0.75rem 1rem; color: var(--text-input); width: 100%; transition: all 0.3s; font-size: 16px; /* prevents iOS zoom */ }
+        .form-input-premium:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); background: var(--bg-input-focus); }
+        .form-label-premium { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-label); margin-bottom: 0.5rem; padding-left: 0.5rem; }
+
+        /* ===== LIGHT MODE OVERRIDES ===== */
+        [data-theme="light"] .bg-slate-900\/30 { background: var(--bg-table-row) !important; }
+        [data-theme="light"] .border-slate-800\/50 { border-color: var(--border-subtle) !important; }
+        [data-theme="light"] .border-slate-700\/50 { border-color: var(--border-subtle) !important; }
+        [data-theme="light"] .bg-slate-800\/30 { background: rgba(241,245,249,0.6) !important; }
+        [data-theme="light"] .bg-slate-800\/40 { background: rgba(241,245,249,0.8) !important; }
+        [data-theme="light"] .bg-slate-800\/60 { background: rgba(226,232,240,0.6) !important; }
+        [data-theme="light"] .bg-slate-900\/50 { background: rgba(248,250,252,0.8) !important; }
+        [data-theme="light"] .text-white { color: #0f172a !important; }
+        [data-theme="light"] .text-slate-200 { color: #1e293b !important; }
+        [data-theme="light"] .text-slate-300 { color: #334155 !important; }
+        [data-theme="light"] .text-slate-400 { color: #475569 !important; }
+        [data-theme="light"] .text-slate-500 { color: #64748b !important; }
+        [data-theme="light"] .text-slate-600 { color: #94a3b8 !important; }
+        [data-theme="light"] .bg-\[\#0a0f1c\] { background: var(--bg-body) !important; }
+        [data-theme="light"] .bg-\[\#1e293b\] { background: #e2e8f0 !important; }
+        [data-theme="light"] .border-slate-700 { border-color: #cbd5e1 !important; }
+        [data-theme="light"] .border-slate-800 { border-color: #e2e8f0 !important; }
+        [data-theme="light"] .bg-slate-800 { background: #e2e8f0 !important; }
+        [data-theme="light"] .bg-slate-900 { background: #f1f5f9 !important; }
+        [data-theme="light"] .hover\:bg-slate-700:hover { background: #cbd5e1 !important; }
+        [data-theme="light"] .divide-slate-800\/50 > * + * { border-color: #e2e8f0 !important; }
+        [data-theme="light"] .sidebar { box-shadow: 2px 0 20px rgba(0,0,0,0.05); }
+        [data-theme="light"] .bg-emerald-500\/10 { background: rgba(16,185,129,0.08) !important; }
+        [data-theme="light"] .bg-blue-500\/10 { background: rgba(59,130,246,0.08) !important; }
+        [data-theme="light"] .bg-rose-500\/10 { background: rgba(244,63,94,0.08) !important; }
+        [data-theme="light"] .bg-yellow-500\/10 { background: rgba(234,179,8,0.08) !important; }
+        [data-theme="light"] .text-slate-800 { color: #e2e8f0 !important; }
+        [data-theme="light"] .blur-\[100px\] { opacity: 0.3; }
+        [data-theme="light"] .blur-\[120px\] { opacity: 0.3; }
+
+        /* ===== SEARCH OVERLAY ===== */
+        .search-overlay { display: none; position: fixed; inset: 0; background: rgba(10, 15, 28, 0.95); backdrop-filter: blur(16px); z-index: 100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; padding: 1.5rem; }
+        .search-overlay.active { display: flex; opacity: 1; }
+        .search-input-container { width: 100%; max-width: 700px; position: relative; max-height: 90vh; overflow-y: auto; padding: 1rem; }
+        .search-input-premium { background: transparent; border: none; border-bottom: 2px solid #3b82f6; width: 100%; padding: 1rem; color: #fff; font-size: 1.25rem; sm:font-size: 1.75rem; font-weight: 700; text-align: center; }
+        .search-input-premium:focus { outline: none; border-color: #10b981; box-shadow: 0 10px 20px -10px rgba(16, 185, 129, 0.4); }
+
+        /* ===== TABLE RESPONSIVENESS ===== */
+        .table-container-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 1rem;
+        }
+        .table-container-responsive::-webkit-scrollbar { height: 4px; }
+        .table-container-responsive::-webkit-scrollbar-track { background: var(--bg-scrollbar-track); }
+        .table-container-responsive::-webkit-scrollbar-thumb { background: var(--bg-scrollbar-thumb); border-radius: 10px; }
+
+        /* ===== NOTIFICATION DROPDOWN ===== */
+        .notification-dropdown { display: none; position: absolute; top: 100%; right: 0; width: 300px; background: #1e293b; border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 1.5rem; margin-top: 1rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 50; overflow: hidden; opacity: 0; transform: translateY(-10px); transition: all 0.3s; }
+        .notification-dropdown.active { display: block; opacity: 1; transform: translateY(0); }
+        .notification-header { padding: 1rem 1.5rem; border-bottom: 1px solid rgba(51, 65, 85, 0.5); background: rgba(15, 23, 42, 0.3); }
+        .notification-item { padding: 1rem 1.5rem; display: flex; gap: 1rem; align-items: flex-start; transition: background 0.3s; border-bottom: 1px solid rgba(51, 65, 85, 0.3); cursor: pointer; }
+        .notification-item:hover { background: rgba(59, 130, 246, 0.05); }
+        .notification-dot { width: 8px; h: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+        .notification-icon-wrapper { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* ===== QUICK SEARCH ENHANCEMENTS ===== */
+        .search-results-section { margin-top: 2rem; sm:margin-top: 3rem; text-align: left; display: grid; grid-template-cols: 1fr; md:grid-template-cols: 1fr 1fr; gap: 1rem; sm:gap: 2rem; width: 100%; }
+        .search-section-title { font-[900] text-[10px] uppercase tracking-[0.3em] text-slate-500 mb-4 block; }
+        .search-item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-radius: 1rem; transition: all 0.3s; cursor: pointer; border: 1px solid transparent; }
+        .search-item:hover { background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); transform: translateX(5px); box-shadow: 0 0 20px rgba(59, 130, 246, 0.1); }
+        .search-action-icon { width: 32px; height: 32px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #3b82f6; }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--bg-scrollbar-thumb); border-radius: 10px; }
+
+        /* ===== TOGGLE BUTTON ===== */
+        .theme-btn { transition: all 0.3s; cursor: pointer; }
+        .theme-btn:hover { box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+
+        /* ===== MOBILE SIDEBAR ===== */
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 40; opacity: 0; transition: opacity 0.3s; }
+        .sidebar-overlay.active { display: block; opacity: 1; }
+
+        @media (max-width: 1023px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), background 0.4s; width: 280px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; }
+        }
+        @media (min-width: 1024px) {
+                        .sidebar { transform: translateX(0) !important; position: fixed; inset-y: 0; left: 0; }
+            .main-content { margin-left: 280px !important; width: calc(100% - 280px) !important; }
+                    }
+
+        /* ===== MOBILE HEADER ===== */
+        .mobile-hamburger { display: none; }
+        @media (max-width: 1023px) {
+            .mobile-hamburger { display: flex; }
+            .desktop-header-items { display: none; }
+        }
+        @media (min-width: 1024px) {
+            .mobile-bottom-nav { display: none !important; }
+                        #topHeader { left: 280px !important; }
+                    }
+        @media print {
+            aside, header, .mobile-bottom-nav, .desktop-header-items, .mobile-hamburger, .sidebar-overlay, .theme-toggle, .no-print, .notification-dropdown, .search-overlay, form[action*="logout"] { display: none !important; }
+            main, .main-content { margin: 0 !important; padding: 0 !important; background: #fff !important; width: 100% !important; min-height: auto !important; position: static !important; }
+            body { background: #fff !important; color: #000 !important; overflow: visible !important; width: 100% !important; height: auto !important; }
+            .card-glass { background: transparent !important; box-shadow: none !important; border: 1px solid #eee !important; color: #000 !important; backdrop-filter: none !important; transform: none !important; }
+            .print-only { display: block !important; visibility: visible !important; }
+            .no-print { visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border-color: #eee !important; }
+            h1, h2, h3, h4, h5, h6, p, span, td, th { color: #000 !important; }
+        }
+        .print-only { display: none; }
+
+        /* ===== MOBILE PAGE ACTION BUTTONS ===== */
+        .mobile-page-actions button,
+        .mobile-page-actions a {
+            padding: 0.4rem 0.55rem !important;
+            border-radius: 0.6rem !important;
+            font-size: 0.6rem !important;
+        }
+        .mobile-page-actions .hidden.sm\:inline {
+            display: none !important;
+        }
+    </style>
+    </head>
+<body class="overflow-x-hidden bg-[var(--bg-body)] text-[var(--text-primary)] transition-colors duration-400">
+    <!-- Mobile Sidebar Overlay -->
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-[280px] sidebar flex flex-col h-screen fixed inset-y-0 left-0 z-50">
+        <!-- Close button (mobile) -->
+        <button onclick="closeSidebar()" class="lg:hidden absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-800/50 text-slate-400 z-50">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="p-8 flex flex-col items-center gap-2">
+            <div class="w-12 h-12 bg-emerald-500 rounded-[1.2rem] flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.4)]">
+                <i data-lucide="line-chart" class="text-white w-7 h-7" style="color:#fff!important"></i>
+            </div>
+            <div class="text-center mt-2">
+                <h1 class="text-xl font-black tracking-tighter uppercase leading-tight text-white">Management</h1>
+                <p class="text-[9px] text-slate-500 font-bold tracking-[0.3em] uppercase">Project Monitor</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-6 space-y-8 mt-4 overflow-y-auto">
+            <div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 px-2">Core</p>
+                <a href="http://localhost:8000" onclick="closeSidebar()" class="nav-item  flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold">
+                    <i data-lucide="layout-grid" class="w-5 h-5 "></i>
+                    Dashboard
+                </a>
+            </div>
+
+                        <div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 px-2">Manajemen User</p>
+                <a href="http://localhost:8000/users" onclick="closeSidebar()" class="nav-item  flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+                    <i data-lucide="users" class="w-5 h-5 "></i>
+                    User Control
+                </a>
+            </div>
+            
+            <div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 px-2">Manajemen Perusahaan</p>
+                <a href="http://localhost:8000/companies" onclick="closeSidebar()" class="nav-item  flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+                    <i data-lucide="building" class="w-5 h-5 "></i>
+                    Profil PT
+                </a>
+                                <a href="http://localhost:8000/employees" onclick="closeSidebar()" class="nav-item  flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+                    <i data-lucide="user-check" class="w-5 h-5 "></i>
+                    Pegawai
+                </a>
+                                <a href="http://localhost:8000/projects" onclick="closeSidebar()" class="nav-item  flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+                    <i data-lucide="folder-open" class="w-5 h-5 "></i>
+                    Data Proyek
+                </a>
+            </div>
+
+            <!-- Removed Performance Data from sidebar to force project-first navigation -->
+
+                        <div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 px-2">Laporan</p>
+                <a href="http://localhost:8000/reports" onclick="closeSidebar()" class="nav-item  flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+                    <i data-lucide="pie-chart" class="w-5 h-5 "></i>
+                    Generate Laporan
+                </a>
+            </div>
+                    </nav>
+
+        <div class="p-6">
+            <div class="bg-slate-900/50 rounded-2xl p-4 border border-slate-800 hover:shadow-[0_0_30px_rgba(59,130,246,0.2)] transition-all">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-tight">System Status</p>
+                        <p class="text-xs font-black text-emerald-500">ONLINE</p>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="bg-emerald-500 h-full w-[95%]"></div>
+                </div>
+            </div>
+
+            <form method="POST" action="http://localhost:8000/logout" class="mt-6 hidden lg:block">
+                <input type="hidden" name="_token" value="63HKxWvGDw8P01pgDJWrnc01zCu1rJbAPrCYavaz" autocomplete="off">                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-rose-900/40 text-rose-500 bg-rose-500/5 hover:bg-rose-500/10 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all font-bold text-xs uppercase tracking-widest">
+                    <i data-lucide="log-out" class="w-4 h-4 text-rose-500"></i> Logout
+                </button>
+            </form>
+
+            <form method="POST" action="http://localhost:8000/logout" class="mt-4 lg:hidden">
+                <input type="hidden" name="_token" value="63HKxWvGDw8P01pgDJWrnc01zCu1rJbAPrCYavaz" autocomplete="off">                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-rose-900/40 text-rose-500 bg-rose-500/5 hover:bg-rose-500/10 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all font-bold text-xs uppercase tracking-widest">
+                    <i data-lucide="log-out" class="w-4 h-4 text-rose-500"></i> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content flex-1 min-h-screen overflow-x-hidden w-full relative">
+        <!-- Top Header -->
+        <header id="topHeader" class="fixed top-0 left-0 right-0 z-45 bg-[var(--bg-body)]/95 backdrop-blur-md border-b border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center transition-colors duration-400 shadow-sm">
+            <!-- Left: Hamburger + Title -->
+            <div class="flex items-center gap-3">
+                                <button onclick="openSidebar()" class="mobile-hamburger w-10 h-10 items-center justify-center rounded-xl border transition-all" style="background:var(--bg-card);border-color:var(--bg-card-border);">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                                <h2 class="text-base sm:text-lg lg:text-xl font-black uppercase tracking-[0.15em] lg:tracking-[0.2em]">Sales Analytics</h2>
+            </div>
+
+            <!-- Right: Desktop Items -->
+            <div class="desktop-header-items flex items-center gap-3 lg:gap-4">
+                
+                
+                <!-- Theme Toggle -->
+                <div id="themeToggle" class="flex items-center p-1 rounded-full border" style="background:var(--bg-card);border-color:var(--bg-card-border);">
+                    <button id="btnDark" class="theme-btn w-8 h-8 flex items-center justify-center rounded-full" title="Dark Mode">
+                        <i data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
+                    <button id="btnLight" class="theme-btn w-8 h-8 flex items-center justify-center rounded-full" title="Light Mode">
+                        <i data-lucide="sun" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="px-6 py-2.5 rounded-2xl border flex items-center gap-3" style="background:var(--bg-card);border-color:var(--bg-card-border);">
+                    <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+                    <span class="text-xs font-medium" style="color:var(--text-secondary);">Welcome, <span class="font-black" style="color:var(--text-primary);">Super Admin</span></span>
+                </div>
+
+                <form method="POST" action="http://localhost:8000/logout">
+                    <input type="hidden" name="_token" value="63HKxWvGDw8P01pgDJWrnc01zCu1rJbAPrCYavaz" autocomplete="off">                    <button type="submit" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-rose-900/40 text-rose-500 bg-rose-500/5 hover:bg-rose-500/10 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all font-bold text-xs uppercase tracking-widest">
+                        <i data-lucide="log-out" class="w-4 h-4 text-rose-500"></i> Logout
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Mobile Items (theme + user + page actions) -->
+            <div class="flex items-center gap-2 lg:hidden">
+                
+                
+                <div class="flex items-center p-1 rounded-full border" style="background:var(--bg-card);border-color:var(--bg-card-border);">
+                    <button id="btnDarkMobile" class="theme-btn w-7 h-7 flex items-center justify-center rounded-full" title="Dark">
+                        <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button id="btnLightMobile" class="theme-btn w-7 h-7 flex items-center justify-center rounded-full" title="Light">
+                        <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm" style="background:var(--bg-card);border:1px solid var(--bg-card-border);color:var(--text-primary);">
+                    S
+                </div>
+            </div>
+        </header>
+
+        
+        <div class="px-4 sm:px-6 lg:px-8 pt-20">
+                        
+            <div class="max-w-6xl mx-auto space-y-8">
+    
+    <div class="print-only">
+        <div class="kop-surat" style="border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 20px; width: 100%;">
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td style="width: 20%; text-align: left; vertical-align: middle;">
+                                                        <img src="http://localhost:8000/storage/company_logos/hJ2GyQACmBfXpRl8SZ9qG2kuZgWgxqDQWoZ2qtgc.png" style="max-height: 80px; max-width: 120px;">
+                            </td>
+            <td style="width: 80%; text-align: center; vertical-align: middle;">
+                
+                <h1 style="margin: 0; padding: 0; font-size: 18pt; text-transform: uppercase; font-weight: bold;">
+                    PT. Dian Bangun Negeri
+                </h1>
+                <p style="margin: 5px 0 0 0; padding: 0; font-size: 10pt; line-height: 1.4;">
+                                            Pengembang Perumahan Terpercaya
+                                    </p>
+            </td>
+        </tr>
+    </table>
+</div>
+        <div class="text-center mb-8">
+            <h2 class="text-xl font-bold uppercase">Laporan Penjualan Proyek</h2>
+            <p class="text-sm">Proyek: PT. Dian Bangun Negeri | Tanggal: 15/04/2026</p>
+        </div>
+    </div>
+
+    
+    <div class="flex justify-between items-center no-print">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center border border-blue-500/20">
+                <i data-lucide="shopping-cart" class="text-blue-500 w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-black italic text-white uppercase tracking-tight">Ringkasan Penjualan</h3>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Project: PT. Dian Bangun Negeri</p>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="window.print()" class="bg-slate-800 border border-slate-700 text-slate-300 px-6 py-2.5 rounded-2xl font-bold text-xs uppercase tracking-widest flex items-center gap-2 hover:bg-slate-700 transition-all">
+                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="card-glass p-6 rounded-3xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <i data-lucide="box" class="w-12 h-12 text-emerald-500"></i>
+            </div>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Unit Terjual</p>
+            <h4 class="text-2xl font-black text-emerald-500 italic tabular-nums">0 <span class="text-sm uppercase not-italic ml-1">Unit</span></h4>
+        </div>
+
+        <div class="card-glass p-6 rounded-3xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <i data-lucide="credit-card" class="w-12 h-12 text-blue-500"></i>
+            </div>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Nilai Penjualan</p>
+            <h4 class="text-2xl font-black text-blue-500 italic tabular-nums">Rp 0</h4>
+        </div>
+
+        <div class="card-glass p-6 rounded-3xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <i data-lucide="wallet" class="w-12 h-12 text-amber-500"></i>
+            </div>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Total DP Terkumpul</p>
+            <h4 class="text-2xl font-black text-amber-500 italic tabular-nums">Rp 0</h4>
+        </div>
+    </div>
+
+    <div class="card-glass p-10 rounded-[2.5rem] border border-slate-700/50 mb-8">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6">
+            <div>
+                <p class="text-[10px] uppercase tracking-[0.3em] text-slate-500 mb-3">Sales Plan vs Actual</p>
+                <h3 class="text-lg font-black text-white">Perbandingan Penjualan Bulanan</h3>
+            </div>
+            <div class="text-sm text-slate-400">Grafik perbandingan nilai target (plan) dan realisasi (actual) sales untuk proyek ini.</div>
+        </div>
+        <div class="rounded-[2rem] border border-slate-700/50 bg-slate-900/80 p-6">
+            <canvas id="reportSalesChart" class="w-full h-72"></canvas>
+        </div>
+    </div>
+
+    <div class="card-glass p-10 rounded-[2.5rem] border border-slate-700/50">
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-1.5 h-6 bg-emerald-500 rounded-full"></div>
+            <h3 class="font-black tracking-tight text-lg italic text-white uppercase">Daftar Transaksi Sales</h3>
+        </div>
+
+                    <div class="py-20 text-center text-slate-500">
+                <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto mb-4 opacity-20"></i>
+                <p class="font-bold">Belum ada data penjualan.</p>
+            </div>
+            </div>
+</div>
+        </div>
+    </main>
+
+    <script>
+        // Sidebar Toggle
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('sidebarOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Theme Toggle Logic
+        (function(){
+            var html = document.documentElement;
+            var btnDark = document.getElementById('btnDark');
+            var btnLight = document.getElementById('btnLight');
+            var btnDarkM = document.getElementById('btnDarkMobile');
+            var btnLightM = document.getElementById('btnLightMobile');
+
+            function getSystemTheme() {
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+
+            function applyTheme(theme, isManual = true) {
+                html.setAttribute('data-theme', theme);
+                if (isManual) {
+                    localStorage.setItem('theme', theme);
+                }
+                updateButtons(theme);
+                lucide.createIcons();
+            }
+
+            function updateButtons(theme) {
+                var darks = [btnDark, btnDarkM];
+                var lights = [btnLight, btnLightM];
+                if (theme === 'dark') {
+                    darks.forEach(function(b){ if(b){ b.style.background='#1e293b'; b.style.color='#f8fafc'; b.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)'; }});
+                    lights.forEach(function(b){ if(b){ b.style.background='transparent'; b.style.color='#64748b'; b.style.boxShadow='none'; }});
+                } else {
+                    lights.forEach(function(b){ if(b){ b.style.background='#ffffff'; b.style.color='#0f172a'; b.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'; }});
+                    darks.forEach(function(b){ if(b){ b.style.background='transparent'; b.style.color='#94a3b8'; b.style.boxShadow='none'; }});
+                }
+            }
+
+            // Initialization
+            var savedTheme = localStorage.getItem('theme');
+            var initialTheme = savedTheme || getSystemTheme();
+            applyTheme(initialTheme, !!savedTheme);
+
+            // Listen for system theme changes
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+                if (!localStorage.getItem('theme')) {
+                    applyTheme(e.matches ? 'dark' : 'light', false);
+                }
+            });
+
+            // Manual triggers
+            [btnDark, btnDarkM].forEach(function(b){ if(b) b.addEventListener('click', function(){ applyTheme('dark', true); }); });
+            [btnLight, btnLightM].forEach(function(b){ if(b) b.addEventListener('click', function(){ applyTheme('light', true); }); });
+        })();
+
+        lucide.createIcons();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script>
+    (function() {
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js is not loaded');
+            return;
+        }
+
+        Chart.register(ChartDataLabels);
+
+        const reportSalesLabels = ["Aug-25","Jan-26","Feb-26","Mar-26","Apr-26","May-26","Jun-26","Jul-26","Aug-26","Sep-26","Oct-26","Nov-26","Dec-26"];
+        const reportPlanData = [1,4,5,6,6,4,4,3,0,0,0,3,3];
+        const reportActualData = [4,3,3,4,2,0,0,0,0,0,0,0,3];
+
+        const ctx = document.getElementById('reportSalesChart');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: reportSalesLabels,
+                datasets: [
+                    {
+                        label: 'Plan',
+                        data: reportPlanData,
+                        backgroundColor: 'rgba(59, 130, 246, 0.85)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        datalabels: {
+                            align: 'end',
+                            anchor: 'end',
+                            color: '#3b82f6',
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    },
+                    {
+                        label: 'Reality',
+                        data: reportActualData,
+                        backgroundColor: 'rgba(148, 163, 184, 0.85)',
+                        borderColor: 'rgba(148, 163, 184, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        datalabels: {
+                            align: 'end',
+                            anchor: 'end',
+                            color: '#94a3b8',
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 25,
+                        bottom: 15
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+                scales: {
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#94a3b8', font: { size: 10, weight: '600' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(51, 65, 85, 0.2)', drawBorder: false },
+                        ticks: {
+                            color: '#94a3b8',
+                            stepSize: 1,
+                            callback: function (value) { return value.toLocaleString('id-ID'); }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#cbd5e1',
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 20,
+                            font: { size: 11, weight: 'bold' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        titleColor: '#fff',
+                        bodyColor: '#cbd5e1',
+                        borderColor: 'rgba(51, 65, 85, 0.5)',
+                        borderWidth: 1,
+                        padding: 12,
+                        boxPadding: 8,
+                        usePointStyle: true,
+                        callbacks: {
+                            label: function (context) {
+                                return ' ' + context.dataset.label + ': ' + Number(context.parsed.y).toLocaleString('id-ID') + ' unit';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard')
+@section('page-title', 'Dashboard')
+
+@section('content')
+<div class="dashboard-container">
+    <div style="display: grid; grid-template-columns: 250px 1fr; gap: 30px;">
+        
+        {{-- Left Sidebar Statistics --}}
+        <aside class="stats-sidebar">
+            {{-- Project Header --}}
+            <div class="card" style="background-color: var(--primary-green); color: white;">
+                <div style="text-align: center;">
+                    <h3 style="margin-bottom: 10px;">{{ $project->name }}</h3>
+                    <p style="font-size: 12px; opacity: 0.9;">{{ $project->location }}</p>
+                </div>
+            </div>
+
+            {{-- Unit Statistics --}}
+            <div class="card">
+                <h4 style="color: var(--primary-green); margin-bottom: 15px; border-bottom: 2px solid var(--primary-green); padding-bottom: 10px;">
+                    📦 UNIT
+                </h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center;">
+                    <div style="background-color: var(--primary-green); color: white; padding: 15px; border-radius: 5px;">
+                        <div style="font-size: 24px; font-weight: bold;">{{ $totalUnits }}</div>
+                        <div style="font-size: 11px;">Unit</div>
+                    </div>
+                    <div style="background-color: #e2e3e5; color: #383d41; padding: 10px; border-radius: 5px; grid-column: span 2; text-align:center;">
+                        <div style="font-size: 12px;">Rencana Unit</div>
+                        <div style="font-size: 16px; font-weight:bold;">{{ $planUnits ?? 0 }}</div>
+                    </div>
+                    <div style="background-color: #d4edda; color: #155724; padding: 15px; border-radius: 5px;">
+                        <div style="font-size: 24px; font-weight: bold;">{{ $soldUnits }}</div>
+                        <div style="font-size: 11px;">SOLD</div>
+                    </div>
+                    <div style="background-color: #cfe2ff; color: #084298; padding: 15px; border-radius: 5px;">
+                        <div style="font-size: 24px; font-weight: bold;">{{ $readyStockUnits }}</div>
+                        <div style="font-size: 11px;">READY STOCK</div>
+                    </div>
+                    <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 5px;">
+                        <div style="font-size: 24px; font-weight: bold;">{{ $progressUnits }}</div>
+                        <div style="font-size: 11px;">ON PROGRESS</div>
+                    </div>
+                </div>
+            </div>
+
+
+            {{-- Action Buttons --}}
+            <div style="display: grid; gap: 10px;">
+                <a href="{{ route('units.create') }}" class="btn btn-primary" style="text-align: center; width: 100%;">
+                    <i class="fas fa-plus"></i> Tambah Unit
+                </a>
+                <a href="{{ route('sales.create') }}" class="btn btn-primary" style="text-align: center; width: 100%;">
+                    <i class="fas fa-plus"></i> Tambah Penjualan
+                </a>
+                <a href="{{ route('finances.create') }}?type=cash_in" class="btn btn-success" style="text-align: center; width: 100%;">
+                    <i class="fas fa-arrow-up"></i> Cash In
+                </a>
+                <a href="{{ route('finances.create') }}?type=cash_out" class="btn btn-danger" style="text-align: center; width: 100%;">
+                    <i class="fas fa-arrow-down"></i> Cash Out
+                </a>
+            </div>
+        </aside>
+
+        {{-- Main Content --}}
+        <main>
+            {{-- PLAN Section --}}
+            <div class="card">
+                <div class="card-header">📋 PLAN</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom:20px;">
+                    <div style="text-align: center; padding: 15px; border: 2px solid var(--gray); border-radius: 8px;">
+                        <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">TOTAL BUDGET PLAN</div>
+                        <div style="font-size: 18px; font-weight: bold;">
+                            Rp {{ number_format($totalBudgetPlan ?? 0, 0, ',', '.') }}
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; border: 2px solid var(--gray); border-radius: 8px;">
+                        <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">TOTAL ACTUAL</div>
+                        <div style="font-size: 18px; font-weight: bold; color: var(--primary-green);">
+                            Rp {{ number_format($totalBudgetActual ?? 0, 0, ',', '.') }}
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; border: 2px solid var(--gray); border-radius: 8px;">
+                        <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">DEVIASI</div>
+                        <div style="font-size: 18px; font-weight: bold; color: {{ $budgetDeviation >= 0 ? '#dc3545' : '#155724' }};">
+                            Rp {{ number_format($budgetDeviation, 0, ',', '.') }}
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; border: 2px solid var(--gray); border-radius: 8px; background-color: var(--light-green);">
+                        <div style="color: var(--text-gray); font-size: 12px; margin-bottom: 5px;">PROGRESS</div>
+                        <div style="font-size: 18px; font-weight: bold; color: var(--primary-green);">
+                            {{ $budgetProgress }}%
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            {{-- Charts Row --}}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                <div class="card">
+                    <div class="card-header">📊 Biaya Pokok Produksi (Progress)</div>
+                    <div style="position: relative; height: 260px;">
+                        <canvas id="hppDoughnut"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">📊 Overhead Cost (Progress)</div>
+                    <div style="position: relative; height: 260px;">
+                        <canvas id="overheadDoughnut"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ACTUAL/REALISASI Section --}}
+            <div class="card">
+                <div class="card-header">✅ ACTUAL/REALISASI</div>
+                <div style="margin-bottom: 20px;">
+                    <p style="font-size: 12px; color: var(--text-gray); margin-bottom: 15px;">Plan vs Actual (persentase realisasi terhadap target)</p>
+                    <div style="display: grid; gap: 15px;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px;">
+                                <span>Penjualan</span>
+                                <span>{{ number_format($progressSales, 2) }}%</span>
+                            </div>
+                            <div style="background-color: var(--gray); border-radius: 5px; height: 6px; overflow: hidden;">
+                                <div style="background-color: var(--primary-green); height: 100%; width: {{ $progressSales }}%; border-radius: 5px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px;">
+                                <span>Biaya Marketing</span>
+                                <span>{{ number_format($progressMarketing, 2) }}%</span>
+                            </div>
+                            <div style="background-color: var(--gray); border-radius: 5px; height: 6px; overflow: hidden;">
+                                <div style="background-color: var(--primary-green); height: 100%; width: {{ $progressMarketing }}%; border-radius: 5px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Sales Chart --}}
+            <div class="card">
+                <div class="card-header">📈 SALES TARGET</div>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Doughnut chart: Progres Biaya Pokok Produksi (Plan vs Actual)
+    const hppCtx = document.getElementById('hppDoughnut').getContext('2d');
+    const hppChart = new Chart(hppCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Realisasi', 'Sisa'],
+            datasets: [{
+                data: [{{ $hppTotals['actual'] }}, Math.max({{ $hppTotals['plan'] }} - {{ $hppTotals['actual'] }}, 0)],
+                backgroundColor: ['#2d9b5a', '#e2e3e5'],
+                borderColor: ['#fff', '#fff'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = new Intl.NumberFormat('id-ID', {
+                                style: 'currency',
+                                currency: 'IDR',
+                                minimumFractionDigits: 0
+                            }).format(context.raw);
+                            return `${context.label}: ${value}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Doughnut chart: Progres Overhead Cost (Plan vs Actual)
+    const overheadCtx = document.getElementById('overheadDoughnut').getContext('2d');
+    const overheadChart = new Chart(overheadCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Realisasi', 'Sisa'],
+            datasets: [{
+                data: [{{ $overheadTotals['actual'] }}, Math.max({{ $overheadTotals['plan'] }} - {{ $overheadTotals['actual'] }}, 0)],
+                backgroundColor: ['#17a2b8', '#e2e3e5'],
+                borderColor: ['#fff', '#fff'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = new Intl.NumberFormat('id-ID', {
+                                style: 'currency',
+                                currency: 'IDR',
+                                minimumFractionDigits: 0
+                            }).format(context.raw);
+                            return `${context.label}: ${value}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Progress chart: Plan vs Actual + Progress % per kategori
+    const progressCtx = document.getElementById('progressChart').getContext('2d');
+    const progressChart = new Chart(progressCtx, {
+        type: 'bar',
+        data: {
+            labels: @json($categoryLabels),
+            datasets: [
+                {
+                    label: 'Plan',
+                    data: @json($categoryPlanData),
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Real.',
+                    data: @json($categoryActualData),
+                    backgroundColor: 'rgba(40, 167, 69, 0.6)',
+                    borderColor: 'rgba(40, 167, 69, 1)',
+                    borderWidth: 1,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Progress %',
+                    data: @json($categoryProgress),
+                    type: 'line',
+                    borderColor: 'rgba(220, 53, 69, 1)',
+                    backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                    yAxisID: 'y1',
+                    tension: 0.3,
+                    pointRadius: 4,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 12,
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            if (context.dataset.yAxisID === 'y1') {
+                                return `${context.dataset.label}: ${context.raw}%`;
+                            }
+                            const value = new Intl.NumberFormat('id-ID', {
+                                style: 'currency',
+                                currency: 'IDR',
+                                minimumFractionDigits: 0
+                            }).format(context.raw);
+                            return `${context.dataset.label}: ${value}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Rupiah (Rp)'
+                    }
+                },
+                y1: {
+                    beginAtZero: true,
+                    position: 'right',
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Progress (%)'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+@endsection
+
+    // Sales by Month Chart (simulated data, bisa diganti dengan actual data dari database)
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    const salesChart = new Chart(salesCtx, {
+        type: 'bar',
+        data: {
+            labels: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+            datasets: [
+                {
+                    label: 'Target Penjualan',
+                    data: [6, 7, 8, 7, 8, 9, 8, 7, 6, 5, 4, 3],
+                    backgroundColor: '#4169E1',  // biru royal
+                    borderRadius: 4
+                },
+                {
+                    label: 'Realisasi Penjualan',
+                    data: [5, 4, 5, 6, 5, 6, 5, 4, 3, 2, 1, 1],
+                    backgroundColor: '#FFB347',  // orange
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: { size: 13 }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Jumlah Unit'
+                    }
+                }
+            }
+        }
+    });
+</script>
+@endsection

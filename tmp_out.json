@@ -1,0 +1,52 @@
+{
+    "A. Biaya Harga Dasar Lahan": {
+        "plan": 1476,
+        "actual": 1522756,
+        "progress": 103167.75067750677
+    },
+    "B. Biaya Perijinan dan Legalitas": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "C. Perencanaan": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "J. Overhead Cost": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "D. Biaya Prasarana": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "E. Biaya Sarana": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "F. Biaya Konstruksi Rumah": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "G. Pajak Penjualan Rumah": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "H. Marketing": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    },
+    "I. Inventaris Kantor": {
+        "plan": 0,
+        "actual": 0,
+        "progress": "N\/A"
+    }
+}
